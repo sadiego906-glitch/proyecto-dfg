@@ -298,7 +298,7 @@ export const NAV_LINKS: NavLink[] = [
   { label: "Inicio", href: "/" },
   { label: "Nosotros", href: "/nosotros" },
   { label: "Productos", href: "/productos" },
-  { label: "Portal de Distribuidores", href: "/portal" },
+  { label: "Distribuidores", href: "/distribuidores" },
   { label: "Contacto", href: "/contacto" },
 ];
 
