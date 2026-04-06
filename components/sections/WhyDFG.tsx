@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Image from "next/image";
 import { Shield, Wrench, Lightbulb, Headphones } from "lucide-react";
 import Button from "@/components/ui/Button";
 
@@ -41,17 +42,29 @@ export default function WhyDFG() {
   return (
     <section
       aria-label="Por qué elegir DFG"
-      className="bg-[#D72323] relative overflow-hidden diagonal-both"
+      className="relative overflow-hidden diagonal-both"
       style={{ paddingBlock: "clamp(5rem, 10vw, 9rem)" }}
     >
-      {/* Subtle texture overlay */}
+      {/* ── IMAGEN DE FONDO — colectores industriales ── */}
+      <Image
+        src="/images/textures/manifolds-grid.jpg"
+        alt=""
+        fill
+        sizes="100vw"
+        className="object-cover object-center"
+        aria-hidden="true"
+      />
+
+      {/* Overlay oscuro con tinte rojo DFG — garantiza legibilidad */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 opacity-[0.04]"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(45deg, #fff 0px, #fff 1px, transparent 1px, transparent 40px)",
-        }}
+        className="absolute inset-0 bg-[#D72323]/85"
+      />
+
+      {/* Capa de oscurecimiento adicional para contraste de texto */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-black/55"
       />
 
       <div className="relative z-10 container-dfg">

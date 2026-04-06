@@ -31,6 +31,14 @@ export const metadata: Metadata = {
     title: "DFG | Repuestos Heavy Duty — Excelencia en Cada Pieza",
     description:
       "Distribuidor mayorista B2B de repuestos heavy-duty. Calidad europea desde 2007.",
+    images: [
+      {
+        url: "/images/brand/u-joint-premium.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Cruceta de cardán DFG — Repuestos Heavy Duty de precisión europea",
+      },
+    ],
   },
   robots: { index: true, follow: true },
 };

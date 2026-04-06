@@ -135,6 +135,7 @@ export const MOCK_PRODUCTS: ProductCard[] = [
     familyId: "crucetas",
     compatibleBrands: ["Volvo"],
     isFeatured: true,
+    image: "/images/brand/u-joint-premium.jpg",
   },
   {
     id: "6",
@@ -144,6 +145,7 @@ export const MOCK_PRODUCTS: ProductCard[] = [
     family: "Crucetas y Cardanes",
     familyId: "crucetas",
     compatibleBrands: ["Volvo"],
+    image: "/images/brand/u-joint-premium.jpg",
   },
   {
     id: "7",
@@ -153,6 +155,7 @@ export const MOCK_PRODUCTS: ProductCard[] = [
     family: "Crucetas y Cardanes",
     familyId: "crucetas",
     compatibleBrands: ["Volvo"],
+    image: "/images/brand/u-joint-premium.jpg",
   },
   {
     id: "8",
@@ -163,6 +166,7 @@ export const MOCK_PRODUCTS: ProductCard[] = [
     familyId: "crucetas",
     compatibleBrands: ["Volvo", "Scania"],
     isNew: true,
+    image: "/images/brand/u-joint-premium.jpg",
   },
   // FRENOS
   {
