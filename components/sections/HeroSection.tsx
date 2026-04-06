@@ -71,6 +71,12 @@ export default function HeroSection() {
       aria-label="Hero — DFG Repuestos Heavy Duty"
     >
       {/* ── VIDEO DE FONDO — autoplay, sin pausa, sin intervención del usuario ── */}
+      {/*
+        preload="metadata" — descarga solo la metadata y el primer frame del poster.
+        El video completo se buffer de forma progresiva una vez que el resto
+        de la página está cargada. Evita competir con recursos críticos (LCP).
+        El poster actúa como placeholder visible mientras el video se carga.
+      */}
       <video
         className="absolute inset-0 w-full h-full object-cover"
         autoPlay
@@ -78,7 +84,7 @@ export default function HeroSection() {
         loop
         playsInline
         poster="/images/hero-fallback.jpg"
-        preload="auto"
+        preload="metadata"
         aria-hidden="true"
       >
         <source src="/videos/hero-dfg-video.mp4" type="video/mp4" />

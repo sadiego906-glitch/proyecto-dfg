@@ -7,7 +7,7 @@ const quickLinks = [
   { label: "Inicio", href: "/" },
   { label: "Nosotros", href: "/nosotros" },
   { label: "Productos", href: "/productos" },
-  { label: "Portal de Distribuidores", href: "/portal" },
+  { label: "Distribuidores", href: "/distribuidores" },
   { label: "Contacto", href: "/contacto" },
 ];
 
@@ -29,6 +29,8 @@ export default function Footer() {
                 alt="DFG Truck Parts"
                 width={100}
                 height={33}
+                loading="lazy"
+                quality={85}
                 style={{ objectFit: "contain", width: "auto", maxHeight: "33px" }}
               />
             </Link>

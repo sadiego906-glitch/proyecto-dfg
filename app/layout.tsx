@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -43,6 +43,15 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+// ─── VIEWPORT + THEME-COLOR ─────────────────────────────────────────────────
+// Separado de metadata (Next.js 14+). Controla la barra de estado en móvil
+// y previene zoom accidental en inputs (no lo bloqueamos, solo ajustamos).
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0A0A0A",       // barra de estado del navegador móvil = negro DFG
+};
+
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -70,6 +79,33 @@ export default function RootLayout({
   return (
     <html lang="es" className="h-full">
       <head>
+        {/* ── PRELOAD de fuentes críticas (above-the-fold) ──────────────
+            Now-Bold y Now-Black son los pesos del H1 del Hero.
+            Montserrat-Regular es el cuerpo. Cargar antes del CSS evita FOUT.
+            crossOrigin="anonymous" es requerido por la spec de font preload.
+        ─────────────────────────────────────────────────────────────── */}
+        <link
+          rel="preload"
+          href="/fonts/now/Now-Bold.otf"
+          as="font"
+          type="font/otf"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/now/Now-Black.otf"
+          as="font"
+          type="font/otf"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/montserrat/Montserrat-Regular.otf"
+          as="font"
+          type="font/otf"
+          crossOrigin="anonymous"
+        />
+        {/* JSON-LD Structured Data */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}

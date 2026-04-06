@@ -88,6 +88,7 @@ export default function NosotrosPage() {
             alt="Cruceta de cardán DFG — ingeniería de precisión europea"
             fill
             priority
+            quality={85}
             sizes="(max-width: 1024px) 100vw, 50vw"
             className="object-cover"
           />

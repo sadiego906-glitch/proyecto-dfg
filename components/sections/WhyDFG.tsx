@@ -51,6 +51,7 @@ export default function WhyDFG() {
         alt=""
         fill
         sizes="100vw"
+        quality={80}
         className="object-cover object-center"
         aria-hidden="true"
       />

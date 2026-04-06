@@ -106,6 +106,7 @@ export default async function ProductDetailPage({
                   alt={product.name}
                   fill
                   priority
+                  quality={85}
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-contain p-8"
                 />
@@ -135,6 +136,8 @@ export default async function ProductDetailPage({
                       alt=""
                       width={180}
                       height={60}
+                      loading="lazy"
+                      quality={60}
                       className="opacity-[0.05] select-none pointer-events-none"
                       style={{ objectFit: "contain" }}
                     />
@@ -451,6 +454,8 @@ function RelatedCard({ product }: { product: ProductCard }) {
             alt={product.name}
             fill
             sizes="(max-width: 640px) 50vw, 25vw"
+            quality={80}
+            loading="lazy"
             className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (

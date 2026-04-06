@@ -280,6 +280,7 @@ function ProductCardItem({ product }: { product: ProductCard }) {
             alt={product.name}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            quality={80}
             className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
@@ -308,6 +309,8 @@ function ProductCardItem({ product }: { product: ProductCard }) {
                 alt=""
                 width={110}
                 height={37}
+                loading="lazy"
+                quality={60}
                 className="opacity-[0.06] select-none pointer-events-none"
                 style={{ objectFit: "contain" }}
                 aria-hidden="true"

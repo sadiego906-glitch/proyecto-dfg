@@ -1,41 +1,52 @@
 @import "tailwindcss";
 
-/* ─── FUENTES — Familia Now (OTF self-hosted) ─────────────────────────── */
-@font-face {
-  font-family: 'Now';
-  src: url('/fonts/now/Now-Thin.otf') format('opentype');
-  font-weight: 100;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Now';
-  src: url('/fonts/now/Now-Light.otf') format('opentype');
-  font-weight: 300;
-  font-display: swap;
-}
+/* ─── FUENTES — Familia Now (OTF self-hosted) ─────────────────────────────
+   Performance: unicode-range limita la descarga al subconjunto Latin+ESP/PT.
+   El navegador solo descarga el archivo cuando se usa un carácter del rango.
+   font-display:swap → texto visible inmediatamente con fallback, sin FOIT.
+   Thin (100) y Light (300) eliminados — no se usan en el sistema de diseño.
+   ─────────────────────────────────────────────────────────────────────── */
+
+/* Latin Extended — cubre español, portugués y caracteres técnicos */
 @font-face {
   font-family: 'Now';
   src: url('/fonts/now/Now-Regular.otf') format('opentype');
   font-weight: 400;
+  font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+                 U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Now';
   src: url('/fonts/now/Now-Medium.otf') format('opentype');
   font-weight: 500;
+  font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+                 U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Now';
   src: url('/fonts/now/Now-Bold.otf') format('opentype');
   font-weight: 700;
+  font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+                 U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Now';
   src: url('/fonts/now/Now-Black.otf') format('opentype');
   font-weight: 900;
+  font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+                 U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* ─── FUENTES — Montserrat (cuerpo y UI) ──────────────────────────────── */
@@ -43,19 +54,31 @@
   font-family: 'Montserrat';
   src: url('/fonts/montserrat/Montserrat-Regular.otf') format('opentype');
   font-weight: 400;
+  font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+                 U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Montserrat';
   src: url('/fonts/montserrat/Montserrat-Medium.otf') format('opentype');
   font-weight: 500;
+  font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+                 U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Montserrat';
   src: url('/fonts/montserrat/Montserrat-Bold.otf') format('opentype');
   font-weight: 700;
+  font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+                 U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* ─── TOKENS DE DISEÑO DFG ───────────────────────────────────────────── */
