@@ -7,18 +7,10 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import SectionLabel from "@/components/shared/SectionLabel";
 import Button from "@/components/ui/Button";
-import { MOCK_PRODUCTS } from "@/lib/mock-data";
 import type { ProductCard } from "@/lib/types";
 
-// ─── FILTROS DE CATEGORÍA ──────────────────────────────────────────────────
-const FILTER_TABS = [
-  { label: "Todos",      id: "todos"      },
-  { label: "Suspensión", id: "suspension" },
-  { label: "Frenos",     id: "frenos"     },
-  { label: "Embragues",  id: "clutch"     },
-] as const;
-
-type FilterId = (typeof FILTER_TABS)[number]["id"];
+// ─── FILTRO FIJO "TODOS" ──────────────────────────────────────────────────
+const ALL_FILTER = { label: "Todos", id: "todos" };
 
 // ─── FRAMER MOTION VARIANTS ───────────────────────────────────────────────
 const gridVariants = {
@@ -41,11 +33,16 @@ const emptyVariants = {
   exit:   { opacity: 0,        transition: { duration: 0.2 } },
 };
 
+// ─── PROPS ────────────────────────────────────────────────────────────────
+interface ProductCatalogProps {
+  products: ProductCard[];
+}
+
 // ─── COMPONENTE PRINCIPAL ─────────────────────────────────────────────────
-export default function ProductCatalog() {
+export default function ProductCatalog({ products }: ProductCatalogProps) {
   const [searchInput,  setSearchInput]  = useState("");
   const [searchQuery,  setSearchQuery]  = useState("");
-  const [activeFilter, setActiveFilter] = useState<FilterId>("todos");
+  const [activeFilter, setActiveFilter] = useState("todos");
 
   // Debounce: actualiza searchQuery 300 ms después de que el usuario deja de tipear
   useEffect(() => {
@@ -56,19 +53,33 @@ export default function ProductCatalog() {
     return () => clearTimeout(t);
   }, [searchInput]);
 
+  // Filtros dinámicos derivados de los datos reales
+  const filterTabs = useMemo(() => {
+    const seen = new Set<string>();
+    const cats: { label: string; id: string }[] = [];
+    for (const p of products) {
+      if (!seen.has(p.familyId)) {
+        seen.add(p.familyId);
+        cats.push({ label: p.family, id: p.familyId });
+      }
+    }
+    return [ALL_FILTER, ...cats];
+  }, [products]);
+
   // Filtrado combinado: categoría AND búsqueda
   const filteredProducts = useMemo(
     () =>
-      MOCK_PRODUCTS.filter((p) => {
+      products.filter((p) => {
         const matchCat =
           activeFilter === "todos" || p.familyId === activeFilter;
         const matchSearch =
           !searchQuery ||
           p.partNumber.toLowerCase().includes(searchQuery) ||
-          p.name.toLowerCase().includes(searchQuery);
+          p.name.toLowerCase().includes(searchQuery) ||
+          p.compatibleBrands.some((b) => b.toLowerCase().includes(searchQuery));
         return matchCat && matchSearch;
       }),
-    [searchQuery, activeFilter]
+    [products, searchQuery, activeFilter]
   );
 
   // Clave única para re-disparar la animación del grid en cada cambio
@@ -98,7 +109,8 @@ export default function ProductCatalog() {
           className="text-[#7A7A7A] text-sm"
           style={{ fontFamily: "var(--font-body)" }}
         >
-          {MOCK_PRODUCTS.length} referencias disponibles · 5 familias
+          {products.length} referencias disponibles ·{" "}
+          {filterTabs.length - 1} familias
         </p>
       </div>
 
@@ -131,7 +143,7 @@ export default function ProductCatalog() {
           role="group"
           aria-label="Filtrar por familia de producto"
         >
-          {FILTER_TABS.map((tab) => {
+          {filterTabs.map((tab) => {
             const isActive = activeFilter === tab.id;
             return (
               <button
@@ -264,17 +276,16 @@ function ProductCardItem({ product }: { product: ProductCard }) {
     <Link
       href={`/productos/${product.slug}`}
       aria-label={`Ver ficha técnica: ${product.name}`}
-      className="block group bg-[#161616] border border-[#1E1E1E] rounded-lg
+      className="block group bg-[#111111] border border-zinc-800 rounded-lg
                  overflow-hidden
                  hover:-translate-y-1 hover:border-[#D72323]
-                 hover:shadow-[0_8px_40px_rgba(215,35,35,0.3)]
+                 hover:shadow-[0_8px_40px_rgba(215,35,35,0.25)]
                  transition-all duration-300"
     >
       {/* ── ÁREA DE IMAGEN ────────────────────────────────────────────── */}
-      <div className="aspect-square bg-[#0F0F0F] overflow-hidden relative">
+      <div className="aspect-square bg-[#0A0A0A] overflow-hidden relative">
 
         {product.image ? (
-          /* Imagen real del producto */
           <Image
             src={product.image}
             alt={product.name}
@@ -284,9 +295,7 @@ function ProductCardItem({ product }: { product: ProductCard }) {
             className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
-          /* Placeholder Blueprint DFG */
           <>
-            {/* Grid técnico de fondo */}
             <div
               className="absolute inset-0"
               style={{
@@ -298,8 +307,6 @@ function ProductCardItem({ product }: { product: ProductCard }) {
               }}
               aria-hidden="true"
             />
-
-            {/* Watermark: logo DFG centrado */}
             <div
               className="absolute inset-0 flex items-center justify-center"
               aria-hidden="true"
@@ -316,51 +323,29 @@ function ProductCardItem({ product }: { product: ProductCard }) {
                 aria-hidden="true"
               />
             </div>
-
-            {/* Blueprint: círculos concéntricos + crosshair */}
             <svg
               className="absolute inset-0 w-full h-full"
               viewBox="0 0 200 200"
               fill="none"
-              xmlns="http://www.w3.org/2000/svg"
               aria-hidden="true"
             >
-              {/* Círculo exterior */}
-              <circle
-                cx="100" cy="100" r="72"
-                stroke="rgba(215,35,35,0.10)" strokeWidth="1"
-              />
-              {/* Círculo interior */}
-              <circle
-                cx="100" cy="100" r="42"
-                stroke="rgba(215,35,35,0.07)" strokeWidth="1"
-              />
-              {/* Punto central */}
-              <circle
-                cx="100" cy="100" r="3"
-                fill="rgba(215,35,35,0.18)"
-              />
-              {/* Crosshair — izquierda y derecha */}
+              <circle cx="100" cy="100" r="72"  stroke="rgba(215,35,35,0.10)" strokeWidth="1" />
+              <circle cx="100" cy="100" r="42"  stroke="rgba(215,35,35,0.07)" strokeWidth="1" />
+              <circle cx="100" cy="100" r="3"   fill="rgba(215,35,35,0.18)" />
               <line x1="18"  y1="100" x2="78"  y2="100" stroke="rgba(215,35,35,0.10)" strokeWidth="1" />
               <line x1="122" y1="100" x2="182" y2="100" stroke="rgba(215,35,35,0.10)" strokeWidth="1" />
-              {/* Crosshair — arriba y abajo */}
               <line x1="100" y1="18"  x2="100" y2="78"  stroke="rgba(215,35,35,0.10)" strokeWidth="1" />
               <line x1="100" y1="122" x2="100" y2="182" stroke="rgba(215,35,35,0.10)" strokeWidth="1" />
-              {/* Marcas de cuadrante (pequeños ticks) */}
-              <line x1="155" y1="97"  x2="155" y2="103" stroke="rgba(215,35,35,0.08)" strokeWidth="1" />
-              <line x1="45"  y1="97"  x2="45"  y2="103" stroke="rgba(215,35,35,0.08)" strokeWidth="1" />
-              <line x1="97"  y1="155" x2="103" y2="155" stroke="rgba(215,35,35,0.08)" strokeWidth="1" />
-              <line x1="97"  y1="45"  x2="103" y2="45"  stroke="rgba(215,35,35,0.08)" strokeWidth="1" />
             </svg>
           </>
         )}
 
-        {/* Badges de estado — top-left absoluto */}
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+        {/* Badges */}
+        <div className="absolute top-2.5 left-2.5 flex flex-col gap-1">
           {product.isNew && (
             <span
-              className="bg-[#D72323] text-white text-[0.6rem] font-medium
-                         uppercase tracking-[0.08em] px-2 py-0.5 rounded-[2px]"
+              className="bg-[#D72323] text-white text-[0.55rem] font-medium
+                         uppercase tracking-[0.1em] px-1.5 py-0.5 rounded-[2px]"
               style={{ fontFamily: "var(--font-body)" }}
             >
               Nuevo
@@ -369,8 +354,8 @@ function ProductCardItem({ product }: { product: ProductCard }) {
           {!product.isNew && product.isFeatured && (
             <span
               className="bg-transparent text-[#D72323] border border-[#D72323]
-                         text-[0.6rem] font-medium uppercase tracking-[0.08em]
-                         px-2 py-0.5 rounded-[2px]"
+                         text-[0.55rem] font-medium uppercase tracking-[0.1em]
+                         px-1.5 py-0.5 rounded-[2px]"
               style={{ fontFamily: "var(--font-body)" }}
             >
               Destacado
@@ -379,12 +364,22 @@ function ProductCardItem({ product }: { product: ProductCard }) {
         </div>
       </div>
 
-      {/* ── CUERPO DE LA CARD ─────────────────────────────────────────── */}
-      <div className="p-4 flex flex-col gap-2.5">
-        {/* Número de parte — estilo ficha técnica */}
-        <p className="font-mono text-[0.65rem] text-[#7A7A7A] uppercase tracking-[0.1em]">
-          Ref. {product.partNumber}
-        </p>
+      {/* ── CUERPO TÉCNICO ─────────────────────────────────────────────── */}
+      <div className="p-4 flex flex-col gap-2 border-t border-zinc-800">
+
+        {/* SKU — monoespaciado, prominente, identificador técnico */}
+        <div className="flex items-center gap-1.5">
+          <span
+            className="font-mono text-[0.6rem] text-zinc-500 uppercase tracking-[0.12em]"
+          >
+            SKU
+          </span>
+          <span
+            className="font-mono text-[0.6rem] text-zinc-400 tracking-[0.08em]"
+          >
+            {product.partNumber}
+          </span>
+        </div>
 
         {/* Nombre del producto */}
         <h3
@@ -397,40 +392,51 @@ function ProductCardItem({ product }: { product: ProductCard }) {
         {/* Tag de familia */}
         <span
           className="self-start bg-[#D72323]/10 text-[#D72323]
-                     text-[0.6rem] px-2 py-0.5 rounded-[2px]
+                     text-[0.58rem] px-2 py-0.5 rounded-[2px]
                      uppercase tracking-[0.06em]"
           style={{ fontFamily: "var(--font-body)" }}
         >
           {product.family}
         </span>
 
-        {/* Marcas compatibles */}
-        {product.compatibleBrands.length > 0 && (
+        {/* Compatibilidad rápida con icono de camión */}
+        {brandsToShow.length > 0 && (
           <div
-            className="flex flex-wrap items-center gap-x-2 gap-y-1"
+            className="flex items-center gap-1.5 pt-1 border-t border-zinc-800/60"
             style={{ fontFamily: "var(--font-body)" }}
           >
-            {brandsToShow.map((brand, i) => (
-              <span key={brand} className="text-[0.6rem] text-[#3A3A3A]">
-                {brand}
-                {i < brandsToShow.length - 1 && (
-                  <span className="ml-2 text-[#2A2A2A]">·</span>
-                )}
-              </span>
-            ))}
-            {extraBrands > 0 && (
-              <span className="text-[0.6rem] text-[#2A2A2A]">
-                +{extraBrands} más
-              </span>
-            )}
+            {/* Icono camión — SVG inline minimalista */}
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="text-zinc-600 flex-shrink-0"
+              aria-hidden="true"
+            >
+              <path d="M1 3h15v13H1z" />
+              <path d="M16 8h4l3 3v5h-7V8z" />
+              <circle cx="5.5" cy="18.5" r="2.5" />
+              <circle cx="18.5" cy="18.5" r="2.5" />
+            </svg>
+            <span className="text-[0.6rem] text-zinc-500 leading-tight">
+              {brandsToShow.join(" / ")}
+              {extraBrands > 0 && (
+                <span className="text-zinc-700"> +{extraBrands}</span>
+              )}
+            </span>
           </div>
         )}
 
-        {/* CTA visual — la card entera es el enlace, este es solo decorativo */}
+        {/* CTA decorativo */}
         <span
-          className="inline-flex items-center gap-1 text-xs text-[#7A7A7A]
+          className="inline-flex items-center gap-1 text-[0.65rem] text-zinc-600
                      group-hover:text-[#D72323] transition-colors duration-200
-                     mt-1 font-medium"
+                     mt-0.5 font-medium"
           aria-hidden="true"
           style={{ fontFamily: "var(--font-body)" }}
         >

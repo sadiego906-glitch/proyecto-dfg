@@ -2,18 +2,20 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, MessageCircle, FileDown } from "lucide-react";
 import SectionLabel from "@/components/shared/SectionLabel";
-import { MOCK_PRODUCTS } from "@/lib/mock-data";
+import ProductTabs from "@/components/sections/ProductTabs";
+import { fetchProductsFromSheets, fetchProductBySlug } from "@/lib/sheets";
+// fetchProductsFromSheets se usa para cargar los relacionados en tiempo de request
 import type { ProductCard } from "@/lib/types";
+
+// force-dynamic: SSR en cada request → siempre datos frescos de Sheets.
+// No se usan generateStaticParams ni revalidate — cualquier slug se resuelve
+// en tiempo de request, sin necesidad de rebuild.
+export const dynamic = "force-dynamic";
 
 // ─── NÚMERO DE WHATSAPP DFG (actualizar cuando esté confirmado) ───────────
 const DFG_WA_NUMBER = "51999999999";
-
-// ─── GENERACIÓN ESTÁTICA — prerenderiza todas las fichas en build time ─────
-export function generateStaticParams() {
-  return MOCK_PRODUCTS.map((p) => ({ slug: p.slug }));
-}
 
 // ─── METADATA DINÁMICA POR PRODUCTO ───────────────────────────────────────
 export async function generateMetadata({
@@ -22,34 +24,18 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = MOCK_PRODUCTS.find((p) => p.slug === slug);
+  const product = await fetchProductBySlug(slug);
   if (!product) return { title: "Producto no encontrado | DFG Truck Parts" };
 
   return {
-    title: `${product.name} | DFG Truck Parts`,
+    // "absolute" evita que el layout aplique el template "%s | DFG Truck Parts"
+    // y cause duplicación: "Nombre | DFG Truck Parts | DFG Truck Parts"
+    title: { absolute: `${product.name} | DFG Truck Parts` },
     description: `Ficha técnica: ${product.name} — Ref. ${product.partNumber}. ${product.family}. Compatible: ${product.compatibleBrands.join(", ")}. Solo distribuidores mayoristas B2B.`,
     alternates: {
       canonical: `https://dfgtruckparts.com/productos/${product.slug}`,
     },
   };
-}
-
-// ─── ESPECIFICACIONES TÉCNICAS — derivadas de los datos disponibles ────────
-function getSpecs(product: ProductCard) {
-  const rows = [
-    { label: "Número de Parte", value: product.partNumber, mono: true },
-    { label: "Categoría",       value: product.family,     mono: false },
-    {
-      label: "Marcas Compatibles",
-      value: product.compatibleBrands.join(" · "),
-      mono: false,
-    },
-    { label: "Tipo de Venta",   value: "Mayorista B2B — Bajo cotización", mono: false },
-    { label: "Disponibilidad",  value: "Consultar con ejecutivo",          mono: false },
-  ];
-  if (product.isNew)      rows.push({ label: "Estado", value: "Nuevo ingreso al catálogo", mono: false });
-  if (product.isFeatured) rows.push({ label: "Estado", value: "Referencia destacada",      mono: false });
-  return rows;
 }
 
 // ─── PÁGINA PRINCIPAL ─────────────────────────────────────────────────────
@@ -59,21 +45,22 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = MOCK_PRODUCTS.find((p) => p.slug === slug);
+  const [product, allProducts] = await Promise.all([
+    fetchProductBySlug(slug),
+    fetchProductsFromSheets(),
+  ]);
   if (!product) notFound();
 
   // Productos relacionados: misma familia, excluir actual, máximo 4
-  const related = MOCK_PRODUCTS.filter(
-    (p) => p.familyId === product.familyId && p.id !== product.id
-  ).slice(0, 4);
+  const related = allProducts
+    .filter((p) => p.familyId === product.familyId && p.id !== product.id)
+    .slice(0, 4);
 
   // URL de WhatsApp con mensaje automático
   const waMessage = encodeURIComponent(
     `Hola DFG, me interesa cotizar el repuesto: ${product.name} (Ref: ${product.partNumber})`
   );
   const waUrl = `https://wa.me/${DFG_WA_NUMBER}?text=${waMessage}`;
-
-  const specs = getSpecs(product);
 
   return (
     <div className="bg-[#0A0A0A] min-h-screen">
@@ -264,59 +251,19 @@ export default async function ProductDetailPage({
               </div>
             </div>
 
-            {/* ── TABLA DE ESPECIFICACIONES ─────────────────────────── */}
-            <div>
-              <h2
-                className="text-[#7A7A7A] text-[0.65rem] uppercase tracking-[0.12em] mb-3"
-                style={{ fontFamily: "var(--font-body)" }}
-              >
-                ▶ Especificaciones técnicas
-              </h2>
-              <table className="w-full border-collapse" aria-label="Especificaciones del producto">
-                <tbody>
-                  {specs.map((row, i) => (
-                    <tr
-                      key={row.label}
-                      className={i % 2 === 0 ? "bg-[#161616]" : "bg-[#111111]"}
-                    >
-                      <td
-                        className="px-4 py-3 text-[#7A7A7A] text-xs uppercase tracking-[0.06em] border-b border-[#1E1E1E] w-[40%]"
-                        style={{ fontFamily: "var(--font-body)" }}
-                      >
-                        {row.label}
-                      </td>
-                      <td
-                        className={[
-                          "px-4 py-3 text-white text-sm border-b border-[#1E1E1E]",
-                          row.mono ? "font-mono tracking-wide" : "font-medium",
-                        ].join(" ")}
-                        style={{
-                          fontFamily: row.mono
-                            ? "monospace"
-                            : "var(--font-body)",
-                        }}
-                      >
-                        {row.value}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* ── AVISO B2B ─────────────────────────────────────────── */}
-            <p
-              className="text-[#3A3A3A] text-xs leading-relaxed border-l-2 border-[#3A3A3A] pl-3"
-              style={{ fontFamily: "var(--font-body)" }}
-            >
-              DFG opera exclusivamente como distribuidor mayorista B2B. Los
-              precios están disponibles bajo cotización. Contacta a tu
-              ejecutivo comercial asignado para condiciones comerciales.
-            </p>
+            {/* ── SISTEMA DE TABS — Descripción / Ficha Técnica / Aplicaciones */}
+            <ProductTabs
+              description={product.description}
+              technicalSpecs={product.technicalSpecs}
+              compatibility={product.compatibility}
+              partNumber={product.partNumber}
+              family={product.family}
+              compatibleBrands={product.compatibleBrands}
+            />
 
             {/* ── CTAs DE CONVERSIÓN ────────────────────────────────── */}
-            <div className="flex flex-col gap-3">
-              {/* WhatsApp — botón principal de conversión */}
+            <div className="flex flex-col gap-3 pt-2">
+              {/* WhatsApp — acento DFG rojo, botón principal */}
               <a
                 href={waUrl}
                 target="_blank"
@@ -334,6 +281,26 @@ export default async function ProductDetailPage({
                   Cotizar por WhatsApp
                 </span>
               </a>
+
+              {/* PDF de ficha técnica — solo si existe fichaUrl */}
+              {product.fichaUrl && (
+                <a
+                  href={product.fichaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download
+                  className="flex items-center justify-center gap-2 w-full
+                             bg-[#161616] border border-zinc-700 text-zinc-300
+                             hover:border-zinc-500 hover:text-white font-medium
+                             rounded-[4px] px-6 py-3.5 transition-all duration-200
+                             text-sm uppercase tracking-[0.08em]"
+                  style={{ fontFamily: "var(--font-body)" }}
+                  aria-label={`Descargar ficha técnica PDF de ${product.name}`}
+                >
+                  <FileDown size={15} aria-hidden="true" />
+                  Descargar ficha técnica (PDF)
+                </a>
+              )}
 
               {/* Ejecutivo comercial */}
               <Link
@@ -353,9 +320,8 @@ export default async function ProductDetailPage({
               <Link
                 href="/productos"
                 className="flex items-center justify-center gap-2 w-full
-                           text-[#7A7A7A] hover:text-white font-medium
-                           py-3 transition-colors duration-200
-                           text-sm"
+                           text-zinc-600 hover:text-white font-medium
+                           py-3 transition-colors duration-200 text-sm"
                 style={{ fontFamily: "var(--font-body)" }}
               >
                 <ArrowLeft size={14} aria-hidden="true" />

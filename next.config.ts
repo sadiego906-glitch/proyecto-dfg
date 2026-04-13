@@ -20,6 +20,20 @@ const nextConfig: NextConfig = {
     // Cada <Image quality={n}> puede sobreescribir este default
     dangerouslyAllowSVG: false,
     contentDispositionType: "inline",
+
+    // ── Imágenes remotas permitidas (Google Sheets + ibb.co) ──────────────
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "i.ibb.co",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "ibb.co",
+        pathname: "/**",
+      },
+    ],
   },
 
   // ─── COMPRESIÓN GZIP/BROTLI ── ya activa por default, explícita para claridad
